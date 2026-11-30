@@ -35,10 +35,7 @@ def run_mathml(fe, lc, cases_path, workdir, rel_tol=1e-6):
         return [], 0, 0
     os.makedirs(workdir, exist_ok=True)
     rows, passed, total = [], 0, 0
-    for line in open(cases_path, encoding="utf-8-sig"):
-        if not line.strip():
-            continue
-        case = json.loads(line)
+    for case in load_cases(cases_path):
         path = os.path.join(workdir, case["id"] + ".xml")
         open(path, "w", encoding="utf-8").write(case["mathml"])
         got = fe.scan_file(path)
@@ -54,10 +51,20 @@ def run_mathml(fe, lc, cases_path, workdir, rel_tol=1e-6):
     return rows, passed, total
 
 
+def load_cases(path):
+    """Benchmark fixtures ship as a JSON array; a .jsonl file is also accepted."""
+    if not os.path.exists(path):
+        return []
+    if path.endswith(".jsonl"):
+        return [json.loads(line) for line in open(path, encoding="utf-8-sig") if line.strip()]
+    data = json.load(open(path, encoding="utf-8-sig"))
+    return data if isinstance(data, list) else data.get("cases") or []
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cases", default=os.path.join(HERE, "cases.jsonl"))
-    ap.add_argument("--mathml-cases", default=os.path.join(HERE, "mathml_cases.jsonl"))
+    ap.add_argument("--cases", default=os.path.join(HERE, "cases.json"))
+    ap.add_argument("--mathml-cases", default=os.path.join(HERE, "mathml_cases.json"))
     ap.add_argument("--output", default=os.path.join(HERE, "report.md"))
     ap.add_argument("--rel-tol", type=float, default=1e-6)
     a = ap.parse_args()
@@ -87,10 +94,7 @@ def main():
         shutil.rmtree(tmp_root, ignore_errors=True)
 
     rows, passed = [], 0
-    for line in open(a.cases, encoding="utf-8-sig"):
-        if not line.strip():
-            continue
-        case = json.loads(line)
+    for case in load_cases(a.cases):
         expr = nc.latex_to_python(case["latex"])
         ids = nc.identifiers(expr)
         ns = dict(nc.SAFE)
