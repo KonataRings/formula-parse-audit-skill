@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build benchmark/cases.jsonl.
+"""Build benchmark/cases.json.
 
 Each case stores a LaTeX string plus an INDEPENDENT Python expression for the
 same physical formula. The skill's converter is scored against the value the
@@ -7,7 +7,7 @@ independent expression produces, so a conversion mistake (dropped exponent,
 merged subscript, wrong bracket level) shows up as a numeric mismatch instead of
 being silently accepted.
 
-Run: python build_cases.py > cases.jsonl
+Run: python build_cases.py > cases.json
 """
 import json
 import math
@@ -101,4 +101,6 @@ if __name__ == "__main__":
         env = {"math": math}
         env.update(c["values"])
         c["expected_value"] = eval(c["independent_expr"], {"__builtins__": {}}, env)
-        print(json.dumps(c, ensure_ascii=False))
+    print(json.dumps(CASES, ensure_ascii=False, indent=1))
+
+
