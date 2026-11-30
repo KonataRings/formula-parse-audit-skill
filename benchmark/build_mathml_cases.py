@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Build benchmark/mathml_cases.jsonl: MathML in, expected LaTeX out.
+﻿#!/usr/bin/env python3
+"""Build benchmark/mathml_cases.json: MathML in, expected LaTeX out.
 
 These exercise the reconstruction path (no publisher annotation), including the
 cases that break naive converters: invisible operators U+2061/U+2062, a function
@@ -76,6 +76,7 @@ CASES = [
 ]
 
 if __name__ == "__main__":
-    for c in CASES:
-        print(json.dumps(c, ensure_ascii=False))
+    print(json.dumps(CASES, ensure_ascii=False, indent=1))
+
+
 
